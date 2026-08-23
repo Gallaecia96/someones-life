@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Someone's Life</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jaro:opsz@6..72&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F1F1F0;
+  --surface:#FFFFFF;
+  --surface-2:#F8F8F7;
+  --border:#E4E4E2;
+  --ink:#141414;
+  --text-2:#5A5A58;
+  --text-3:#9A9A97;
+
+  --r-card:16px; --r-input:10px; --r-pill:999px;
+  --shadow:0 1px 2px rgba(20,20,20,.04), 0 8px 24px rgba(20,20,20,.05);
+  --display:"Jaro","Jost",ui-sans-serif,system-ui,sans-serif;
+  --body:"Jost",ui-sans-serif,system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--text-2);
+  font-family:var(--body); font-size:15px; line-height:1.55; font-weight:400;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3{color:var(--ink); margin:0; font-family:var(--display); font-weight:400; line-height:1.15}
+h1{font-size:26px}
+h2{font-size:24px}
+h3{font-size:15px; font-family:var(--body); font-weight:500}
+.eyebrow{font-size:11px; font-weight:500; letter-spacing:.08em; text-transform:uppercase; color:var(--text-3)}
+
+.shell{max-width:960px; margin:0 auto; padding:32px 24px 64px}
+.topbar{display:flex; align-items:baseline; justify-content:space-between; gap:16px; margin-bottom:22px; flex-wrap:wrap}
+.grid{display:grid; grid-template-columns:minmax(0,1fr) 280px; gap:18px; align-items:start}
+@media (max-width:880px){ .grid{grid-template-columns:minmax(0,1fr)} }
+
+.card{background:var(--surface); border:1px solid var(--border); border-radius:var(--r-card); box-shadow:var(--shadow); padding:32px}
+@media (max-width:520px){ .card{padding:22px} }
+.flow{min-height:340px; display:flex; flex-direction:column; gap:20px}
+
+.log{display:grid; border-left:1px solid var(--border); padding-left:18px}
+.beat{padding:0 0 14px}
+.beat .said{font-size:13px; color:var(--text-3)}
+.beat .did{display:inline-flex; align-items:center; gap:8px; margin-top:4px; font-size:13px; font-weight:500; color:var(--text-2)}
+.beat .did::before{content:""; width:4px; height:4px; border-radius:50%; background:var(--ink); flex:none}
+.log .beat:last-child{padding-bottom:0}
+
+.now{font-family:var(--display); font-size:28px; line-height:1.2; color:var(--ink)}
+@media (max-width:520px){ .now{font-size:23px} }
+
+.choices{display:grid; gap:9px}
+.choice{
+  display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; text-align:left;
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--r-input);
+  padding:14px 16px; font:500 15px/1.35 var(--body); color:var(--ink); cursor:pointer;
+  transition:border-color .15s ease, background .15s ease;
+}
+.choice:hover{border-color:var(--ink); background:var(--surface-2)}
+.choice .mark{width:15px; height:15px; border-radius:50%; border:1px solid var(--border); flex:none}
+.choice:hover .mark{border-color:var(--ink)}
+
+.btn{font:500 14px/1 var(--body); padding:11px 18px; border-radius:var(--r-input); border:1px solid transparent; cursor:pointer; transition:background .15s ease, color .15s ease, border-color .15s ease}
+.btn--primary{background:var(--ink); color:#fff}
+.btn--primary:hover{background:#000}
+.btn--outline{background:var(--surface); border-color:var(--border); color:var(--ink)}
+.btn--outline:hover{border-color:var(--ink)}
+.btn--ghost{background:transparent; color:var(--text-3); padding-left:0}
+.btn--ghost:hover{color:var(--ink)}
+.btn:disabled{opacity:.35; cursor:not-allowed}
+.row{display:flex; gap:12px; flex-wrap:wrap; align-items:center}
+.spread{justify-content:space-between}
+
+.flag{display:inline-flex; align-items:center; gap:8px; font:500 13px/1 var(--body); color:var(--text-3);
+  background:transparent; border:1px solid var(--border); border-radius:var(--r-pill); padding:9px 14px; cursor:pointer;
+  transition:color .15s ease, border-color .15s ease}
+.flag:hover{color:var(--ink); border-color:var(--ink)}
+.flag svg{width:13px; height:13px}
+
+.note{border:1px solid var(--border); border-radius:var(--r-input); padding:12px 15px; font-size:14px; color:var(--text-2); background:var(--surface-2)}
+.note strong{color:var(--ink); font-weight:600}
+
+.quoted{border:1px solid var(--border); border-left:3px solid var(--ink); border-radius:var(--r-input); padding:14px 16px; display:grid; gap:9px; background:var(--surface-2)}
+.quoted .text{font-family:var(--display); font-size:18px; line-height:1.25; color:var(--text-2)}
+.opts{display:flex; flex-wrap:wrap; gap:6px}
+.opt{font-size:12px; font-weight:400; color:var(--text-3); background:var(--surface); border:1px solid var(--border); border-radius:var(--r-pill); padding:4px 11px}
+
+.input{width:100%; background:var(--surface-2); border:1px solid var(--border); border-radius:var(--r-input); padding:12px 14px; font:400 15px/1.45 var(--body); color:var(--ink)}
+.input::placeholder{color:var(--text-3)}
+.input:focus{outline:none; background:var(--surface); border-color:var(--ink)}
+.field{display:grid; gap:8px}
+.choice-rows{display:grid; gap:8px}
+.choice-row{display:flex; gap:8px; align-items:center}
+.icon-btn{flex:none; width:34px; height:34px; display:grid; place-items:center; border-radius:var(--r-input); border:1px solid var(--border); background:var(--surface); color:var(--text-3); cursor:pointer; font-size:16px; line-height:1}
+.icon-btn:hover{color:var(--ink); border-color:var(--ink)}
+
+.muted{font-size:13px; color:var(--text-3)}
+.divider{height:1px; background:var(--border)}
+
+.treewrap{padding:18px 16px 14px}
+svg#tree{width:100%; display:block; overflow:visible}
+.meta{display:flex; gap:14px; padding:12px 4px 0; font-size:12px; color:var(--text-3); flex-wrap:wrap; font-variant-numeric:tabular-nums}
+
+:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
+@media (prefers-reduced-motion: reduce){ *{transition:none !important} }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <h1>Someone's Life</h1>
+    <span class="muted" id="status">connecting…</span>
+  </header>
+
+  <main class="grid">
+    <section class="card flow" id="flow"></section>
+    <aside>
+      <div class="card treewrap">
+        <svg id="tree" viewBox="0 0 280 200" role="img" aria-label="Every branch of the story"></svg>
+        <div class="meta" id="meta"></div>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<script type="module">
+/* ------------------------------------------------------------------
+   1. CONFIG
+------------------------------------------------------------------ */
+
+const ROOM = new URLSearchParams(location.search).get("room") || "someones-life-v5";
+const CHANNEL = "story";
+
+const MAX_WRITES_PER_VISIT = 1;
+const MAX_CHOICES = 4;
+const ABANDONS_BEFORE_BATTERY = 3;
+const CLAIM_MINUTES = 10;
+const REPORTS_TO_RETIRE = 2;
+
+const OPENING  = { beat: "Your character is…", choices: ["A woman", "Non-binary", "A man"] };
+const SECOND   = { beat: "Where are they, right now?", choices: ["At home", "Somewhere public"] };
+const PRONOUNS = ["she/her", "they/them", "he/him"];
+
+const BATTERY = [
+  { id:"b1",  beat:"Someone says their name. They don't recognise the voice.", choices:["Turn around","Keep still","Pretend not to hear"] },
+  { id:"b2",  beat:"The light goes out and everything becomes only its own shape.", choices:["Wait for their eyes to adjust","Feel for the door"] },
+  { id:"b3",  beat:"Their phone buzzes. It's the same number as yesterday.", choices:["Answer it","Let it ring"] },
+  { id:"b4",  beat:"It starts raining hard enough to change the plan.", choices:["Stay where they are","Run for it"] },
+  { id:"b5",  beat:"There's something in their pocket they didn't put there.", choices:["Look at it","Leave it where it is"] },
+  { id:"b6",  beat:"A dog starts following them and won't be talked out of it.", choices:["Let it come","Send it home"] },
+  { id:"b7",  beat:"Someone nearby is crying, just out of sight.", choices:["Go and find them","Leave them to it"] },
+  { id:"b8",  beat:"They notice they've been holding their breath for a while.", choices:["Breathe and stay","Get out"] },
+  { id:"b9",  beat:"A door that should be locked is standing open.", choices:["Go through it","Close it"] },
+  { id:"b10", beat:"They catch their reflection and it looks older than expected.", choices:["Keep looking","Look away"] },
+];
+
+const uid = () => Math.random().toString(36).slice(2, 10);
+
+/* An entry is one written moment, in a SLOT: a parent entry plus one of its
+   options. A slot holds a stack of versions; the live one is the newest that
+   hasn't been retired. Reporting puts your replacement on the stack behind the
+   original. A version reported twice retires for good and never returns. */
+const blankEntry = (parentId, viaChoice) => ({
+  id: uid(), parentId, viaChoice,
+  beat: null, choices: [], count: 0, source: null, authorId: null,
+  claimedBy: null, claimedAt: null, abandons: 0,
+  reports: [], retired: false,
+  createdAt: Date.now(),
+});
+
+function seedStory() {
+  const t = Date.now();
+  const entries = [{ ...blankEntry(null, null), id: "root", beat: OPENING.beat, choices: OPENING.choices.slice(), source: "seed", count: 0, createdAt: t }];
+  OPENING.choices.forEach((_, i) => entries.push({
+    ...blankEntry("root", i), id: "open" + i,
+    beat: SECOND.beat, choices: SECOND.choices.slice(), source: "seed", createdAt: t,
+  }));
+  return { entries, usedBattery: [] };
+}
+const DEFAULT_DATA = seedStory();
+
+// Who you are, for this tab only. A real deploy needs a cookie or playhtml
+// identity, or one person can retire anything by reloading.
+const ME = uid();
+
+/* ------------------------------------------------------------------
+   2. STORE
+------------------------------------------------------------------ */
+
+const listeners = new Set();
+let store = null, synced = false;
+
+function localStore(initial) {
+  let data = structuredClone(initial);
+  return {
+    getData: () => data,
+    setData: (arg) => {
+      if (typeof arg === "function") { const draft = structuredClone(data); arg(draft); data = draft; }
+      else data = structuredClone(arg);
+      listeners.forEach((fn) => fn(data));
+    },
+    onUpdate: (fn) => { listeners.add(fn); return () => listeners.delete(fn); },
+  };
+}
+const withTimeout = (p, ms) => Promise.race([p, new Promise((_, r) => setTimeout(() => r(new Error("timeout")), ms))]);
+
+async function connect() {
+  for (const url of ["https://unpkg.com/playhtml", "https://esm.sh/playhtml"]) {
+    try {
+      const mod = await withTimeout(import(/* @vite-ignore */ url), 5000);
+      const playhtml = mod.playhtml || mod.default;
+      await withTimeout(playhtml.init({ room: ROOM }), 5000);
+      const channel = playhtml.createPageData(CHANNEL, DEFAULT_DATA);
+      channel.onUpdate(() => render());
+      return { channel, synced: true };
+    } catch (err) { console.warn("playhtml unavailable via", url, err); }
+  }
+  return { channel: localStore(DEFAULT_DATA), synced: false };
+}
+
+/* ------------------------------------------------------------------
+   3. STORY LOGIC
+------------------------------------------------------------------ */
+
+const data = () => store.getData();
+const entry = (id, d = data()) => d.entries.find((e) => e.id === id);
+const inSlot = (parentId, viaChoice, d = data()) => d.entries.filter((e) => e.parentId === parentId && e.viaChoice === viaChoice);
+const alive = (e) => !!(e && !e.retired);
+const written = (e) => alive(e) && !!e.beat;
+const claimIsLive = (e) => e.claimedBy && e.claimedBy !== ME && (Date.now() - (e.claimedAt || 0)) < CLAIM_MINUTES * 60000;
+const liveIn = (parentId, viaChoice, d = data()) =>
+  inSlot(parentId, viaChoice, d).filter(written).sort((a, b) => b.createdAt - a.createdAt)[0] || null;
+
+let session = { path: [], writes: 0, claimed: null };
+let pending = null;
+let view = { screen: "intro" };
+
+function begin() {
+  releaseClaim();
+  session = { path: [], writes: 0, claimed: null };
+  pending = null;
+  store.setData((d) => { entry("root", d).count += 1; });
+  view = { screen: "beat", entryId: "root" };
+  render();
+}
+
+const pronouns = () => session.path[0] ? PRONOUNS[session.path[0].choiceIndex] : "they/them";
+const commitStep = (entryId) => { if (pending) { session.path.push({ ...pending, entryId }); pending = null; } };
+
+function claim(entryId, countAbandon) {
+  store.setData((d) => {
+    const e = entry(entryId, d);
+    if (countAbandon) e.abandons += 1;
+    e.claimedBy = ME; e.claimedAt = Date.now();
+  });
+  session.claimed = entryId;
+}
+
+function releaseClaim() {
+  const id = session.claimed;
+  if (!id) return;
+  session.claimed = null;
+  store.setData((d) => {
+    const e = entry(id, d);
+    if (!e || e.beat) return;
+    if (e.claimedBy === ME) { e.claimedBy = null; e.claimedAt = null; e.abandons += 1; }
+  });
+}
+
+function choose(currentId, choiceIndex) {
+  const current = entry(currentId);
+  pending = { beat: current.beat, choice: current.choices[choiceIndex], choiceIndex, fromId: currentId };
+  const live = liveIn(currentId, choiceIndex);
+  if (live) return arrive(live.id);
+  return arriveUnwritten(inSlot(currentId, choiceIndex), currentId, choiceIndex);
+}
+
+function arrive(entryId) {
+  commitStep(entryId);
+  store.setData((d) => { entry(entryId, d).count += 1; });
+  view = { screen: "beat", entryId, echo: entry(entryId).count - 1 };
+  render();
+}
+
+function arriveUnwritten(all, parentId, choiceIndex) {
+  const blank = all.find((e) => alive(e) && !e.beat);
+
+  if (blank && claimIsLive(blank)) {
+    commitStep(blank.id);
+    view = { screen: "end", reason: "beingWritten" };
+  } else if (session.writes >= MAX_WRITES_PER_VISIT) {
+    commitStep(blank ? blank.id : parentId);
+    view = { screen: "end", reason: "written" };
+  } else if (blank && blank.abandons >= ABANDONS_BEFORE_BATTERY) {
+    const picked = BATTERY.find((b) => !data().usedBattery.includes(b.id));
+    if (picked) {
+      store.setData((d) => {
+        const e = entry(blank.id, d);
+        e.beat = picked.beat; e.choices = picked.choices.slice(); e.source = "battery"; e.count = 1;
+        d.usedBattery.push(picked.id);
+      });
+      commitStep(blank.id);
+      view = { screen: "beat", entryId: blank.id };
+    } else {
+      commitStep(blank.id);
+      view = { screen: "end", reason: "exhausted" };
+    }
+  } else {
+    let id = blank ? blank.id : null;
+    if (!id) {
+      const fresh = blankEntry(parentId, choiceIndex);
+      id = fresh.id;
+      store.setData((d) => { d.entries.push(fresh); });
+    }
+    claim(id, !!blank && blank.claimedAt !== null && blank.claimedBy === null);
+    commitStep(id);
+    view = { screen: "write", entryId: id };
+  }
+  render();
+}
+
+function write(entryId, beat, choices) {
+  store.setData((d) => {
+    const e = entry(entryId, d);
+    e.beat = beat; e.choices = choices; e.source = "visitor"; e.authorId = ME;
+    e.count = 1; e.claimedBy = null; e.claimedAt = null;
+  });
+  session.claimed = null;
+  session.writes += 1;
+  view = { screen: "beat", entryId, mine: true };
+  render();
+}
+
+/* ------------------------------------------------------------------
+   4. REPORTING
+------------------------------------------------------------------ */
+
+const alreadyReported = (e) => e.reports.some((r) => r.by === ME);
+
+function reportAndReplace(entryId) {
+  const target = entry(entryId);
+  let retiring = false;
+
+  store.setData((d) => {
+    const e = entry(entryId, d);
+    if (e.reports.some((r) => r.by === ME)) return;
+    e.reports.push({ by: ME, at: Date.now() });
+    if (e.reports.length >= REPORTS_TO_RETIRE) { e.retired = true; retiring = true; }
+  });
+
+  if (retiring) {
+    const replacement = liveIn(target.parentId, target.viaChoice);
+    view = { screen: "end", reason: replacement ? "retiredReplaced" : "retiredEmpty" };
+    render();
+    return;
+  }
+
+  const fresh = blankEntry(target.parentId, target.viaChoice);
+  store.setData((d) => { d.entries.push(fresh); });
+  claim(fresh.id, false);
+  view = { screen: "write", entryId: fresh.id, replacing: target.id };
+  render();
+}
+
+/* ------------------------------------------------------------------
+   5. RENDER
+------------------------------------------------------------------ */
+
+const flow = document.getElementById("flow");
+const el = (html) => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstElementChild; };
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
+const people = (n) => n === 1 ? "1 person" : n + " people";
+
+const storyLog = (steps) => !steps.length ? "" :
+  `<div><div class="eyebrow" style="margin-bottom:10px">${pronouns()}</div>` +
+  '<div class="log">' + steps.map((s) =>
+    `<div class="beat"><div class="said">${esc(s.beat)}</div><div class="did">${esc(s.choice)}</div></div>`
+  ).join("") + "</div></div>";
+
+function writingForm(entryId, replacing) {
+  const form = el(`
+    <div style="display:grid; gap:18px">
+      <div class="field">
+        <label class="eyebrow" for="beat">What happens next</label>
+        <textarea class="input" id="beat" rows="3" maxlength="220" placeholder="One moment. ${pronouns()}."></textarea>
+      </div>
+      <div class="field">
+        <label class="eyebrow">What can they do</label>
+        <div class="choice-rows" id="rows"></div>
+        <button class="btn btn--ghost" id="add" style="justify-self:start">+ another option</button>
+      </div>
+      <div class="row">
+        <button class="btn btn--primary" id="save" disabled>${replacing ? "Save it behind" : "Add it to the story"}</button>
+        <button class="btn btn--ghost" id="skip">Leave</button>
+      </div>
+    </div>`);
+
+  const rows = form.querySelector("#rows");
+  const values = () => [...rows.querySelectorAll("input")].map((i) => i.value.trim()).filter(Boolean);
+  const validate = () => form.querySelector("#save").disabled = !(form.querySelector("#beat").value.trim().length > 3 && values().length >= 2);
+  const renumber = () => [...rows.children].forEach((r, i) => r.querySelector("input").placeholder = i === 0 ? "They…" : "Or they…");
+  const addRow = () => {
+    if (rows.children.length >= MAX_CHOICES) return;
+    const row = el(`<div class="choice-row"><input class="input" maxlength="70" /><button class="icon-btn" title="Remove" aria-label="Remove option">−</button></div>`);
+    row.querySelector("input").addEventListener("input", validate);
+    row.querySelector("button").onclick = () => { row.remove(); renumber(); validate(); };
+    rows.append(row); renumber(); validate();
+  };
+
+  addRow(); addRow();
+  form.querySelector("#beat").addEventListener("input", validate);
+  form.querySelector("#add").onclick = addRow;
+  form.querySelector("#save").onclick = () => write(entryId, form.querySelector("#beat").value.trim(), values());
+  form.querySelector("#skip").onclick = () => {
+    releaseClaim();
+    view = { screen: "end", reason: replacing ? "reportedNoReplacement" : "abandoned" };
+    render();
+  };
+  setTimeout(() => form.querySelector("#beat").focus(), 0);
+  return form;
+}
+
+function renderFlow() {
+  flow.innerHTML = "";
+
+  if (view.screen === "intro") {
+    flow.append(el(`
+      <div style="display:grid; gap:18px; margin:auto 0">
+        <h2 style="max-width:20ch">A stranger's life, one choice at a time.</h2>
+        <p style="margin:0; max-width:46ch">Follow it until you reach a life nobody has lived. Then you write what happens next.</p>
+        <button class="btn btn--primary" id="start" style="justify-self:start; margin-top:4px">Begin</button>
+      </div>`));
+    flow.querySelector("#start").onclick = begin;
+    return;
+  }
+
+  if (view.screen === "beat") {
+    const e = entry(view.entryId);
+    if (view.echo > 0) flow.append(el(`<div class="note"><strong>${view.echo}</strong> ${view.echo === 1 ? "person has" : "people have"} lived exactly this.</div>`));
+    if (view.mine)    flow.append(el(`<div class="note">Yours now. Live it.</div>`));
+    if (session.path.length) flow.append(el(storyLog(session.path) + '<div class="divider" style="margin-top:20px"></div>'));
+
+    flow.append(el(`<div class="now">${esc(e.beat)}</div>`));
+    const list = el('<div class="choices"></div>');
+    e.choices.forEach((c, i) => {
+      const b = el(`<button class="choice"><span>${esc(c)}</span><span class="mark"></span></button>`);
+      b.onclick = () => choose(e.id, i);
+      list.append(b);
+    });
+    flow.append(list);
+
+    if (e.source !== "seed" && e.authorId !== ME && !alreadyReported(e)) {
+      const bar = el(`<div class="row">
+        <button class="flag" id="report">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V4h13l-2 4 2 4H4"/></svg>
+          This question is inappropriate
+        </button>
+      </div>`);
+      flow.append(bar);
+      bar.querySelector("#report").onclick = () => {
+        bar.remove();
+        const last = e.reports.length + 1 >= REPORTS_TO_RETIRE;
+        const panel = el(`
+          <div class="note" style="display:grid; gap:14px">
+            <span>${last
+              ? "Someone else has reported this too. Reporting it now takes it out of the story permanently."
+              : "It stays up until a second person agrees. You write the version that replaces it if they do."}</span>
+            <div class="row">
+              <button class="btn btn--primary" id="go">${last ? "Take it out" : "Report it"}</button>
+              <button class="btn btn--ghost" id="cancel">Cancel</button>
+            </div>
+          </div>`);
+        flow.append(panel);
+        panel.querySelector("#go").onclick = () => reportAndReplace(e.id);
+        panel.querySelector("#cancel").onclick = () => render();
+      };
+    }
+    return;
+  }
+
+  if (view.screen === "write") {
+    if (view.replacing) {
+      const old = entry(view.replacing);
+      flow.append(el(`
+        <div class="quoted">
+          <span class="eyebrow">Reported</span>
+          <div class="text">${esc(old.beat)}</div>
+          <div class="opts">${old.choices.map((c) => `<span class="opt">${esc(c)}</span>`).join("")}</div>
+        </div>`));
+    } else {
+      flow.append(el(`<div class="note">Nobody has lived this. It's yours to write.</div>`));
+    }
+    if (session.path.length) flow.append(el(storyLog(session.path) + '<div class="divider" style="margin-top:20px"></div>'));
+    flow.append(writingForm(view.entryId, !!view.replacing));
+    return;
+  }
+
+  if (view.screen === "end") {
+    const copy = {
+      written:              ["It continues without you.", "The branch below is blank now, waiting."],
+      abandoned:            ["You left them there.", "Nothing recorded. The next person gets the chance you passed up."],
+      beingWritten:         ["Someone is writing this right now.", "Come back in a few minutes, or take them somewhere else."],
+      reportedNoReplacement:["Reported.", "Nothing to put in its place. If someone else reports it too, it goes and the branch is blank."],
+      retiredReplaced:      ["Gone.", "What the first person to report it wrote is now what people find here."],
+      retiredEmpty:         ["Gone.", "Nobody wrote a replacement, so the next person writes it fresh."],
+      exhausted:            ["Nothing left to improvise with.", "This branch stays blank until someone writes into it."],
+    }[view.reason];
+    flow.append(el(`
+      <div style="display:grid; gap:16px">
+        <h2>${copy[0]}</h2>
+        <p style="margin:0; max-width:46ch">${copy[1]}</p>
+        ${storyLog(session.path)}
+        <button class="btn btn--primary" id="again" style="justify-self:start; margin-top:4px">Another life</button>
+      </div>`));
+    flow.querySelector("#again").onclick = () => { view = { screen: "intro" }; render(); };
+  }
+}
+
+function renderTree() {
+  const d = data();
+  const svg = document.getElementById("tree");
+  const shown = d.entries.filter(alive);
+  const kidsOf = (id) => shown.filter((e) => e.parentId === id).slice()
+    .sort((a, b) => a.viaChoice - b.viaChoice || a.createdAt - b.createdAt);
+
+  const pos = {}; let leaf = 0, maxDepth = 0;
+  (function walk(e, depth) {
+    maxDepth = Math.max(maxDepth, depth);
+    const kids = kidsOf(e.id);
+    if (!kids.length) { pos[e.id] = { x: leaf++, y: depth }; return; }
+    kids.forEach((k) => walk(k, depth + 1));
+    const xs = kids.map((k) => pos[k.id].x);
+    pos[e.id] = { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: depth };
+  })(entry("root", d), 0);
+
+  const W = 280, rowH = 40, padX = 14, padY = 12;
+  const H = maxDepth * rowH + padY * 2;
+  const spanX = Math.max(1, leaf - 1);
+  const X = (x) => padX + (x / spanX) * (W - padX * 2);
+  const Y = (y) => padY + y * rowH;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.style.height = H + "px";
+
+  const mine = new Set(session.path.map((s) => s.entryId)); mine.add("root");
+  let out = "";
+  shown.forEach((e) => {
+    if (!e.parentId || !pos[e.parentId] || !pos[e.id]) return;
+    const p = pos[e.parentId], c = pos[e.id];
+    const on = mine.has(e.id) && mine.has(e.parentId);
+    const w = Math.min(3.5, .8 + Math.log2(e.count + 1) * .6);
+    out += `<path d="M${X(p.x)} ${Y(p.y)} C ${X(p.x)} ${Y(p.y) + rowH / 2}, ${X(c.x)} ${Y(c.y) - rowH / 2}, ${X(c.x)} ${Y(c.y)}"
+      fill="none" stroke="${on ? "var(--ink)" : "var(--border)"}" stroke-width="${on ? Math.max(1.6, w) : w}" stroke-linecap="round" />`;
+  });
+  shown.forEach((e) => {
+    const c = pos[e.id]; if (!c) return;
+    const on = mine.has(e.id);
+    out += e.beat
+      ? `<circle cx="${X(c.x)}" cy="${Y(c.y)}" r="${on ? 4 : 3}" fill="${on ? "var(--ink)" : "var(--surface)"}" stroke="${on ? "var(--ink)" : "var(--text-3)"}" stroke-width="1" />`
+      : `<circle cx="${X(c.x)}" cy="${Y(c.y)}" r="3" fill="none" stroke="var(--text-3)" stroke-width="1" stroke-dasharray="2 2" />`;
+  });
+  svg.innerHTML = out;
+
+  document.getElementById("meta").innerHTML =
+    `<span>${entry("root", d).count} lives</span>
+     <span>${d.entries.filter(written).length} moments</span>
+     <span>${d.entries.filter((e) => e.retired).length} removed</span>`;
+}
+
+function render() { renderFlow(); renderTree(); }
+
+/* ------------------------------------------------------------------
+   6. BOOT
+------------------------------------------------------------------ */
+
+window.addEventListener("pagehide", releaseClaim);
+
+(async function () {
+  const res = await connect();
+  store = res.channel; synced = res.synced;
+  document.getElementById("status").textContent = synced ? "live" : "preview only";
+  render();
+})();
+</script>
+</body>
+</html>
